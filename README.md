@@ -1,5 +1,52 @@
 # The Developer Experience Shell
 
+> [!IMPORTANT]
+> **The devx shells are now built and published by haskell.nix.** New
+> shells are published to `ghcr.io/ican-group/devx` for each haskell.nix
+> master commit, and tested there before their tags move. This repository
+> is no longer updated. See the
+> [devx shells documentation](https://ican-group.github.io/haskell.nix/reference/devx.html).
+>
+> **GitHub Actions.** Replace `input-output-hk/actions/devx@latest` with
+> `ican-group/haskell.nix/.github/actions/devx@master`:
+>
+> ```yaml
+> - uses: ican-group/haskell.nix/.github/actions/devx@master
+>   with:
+>     compiler: ghc912   # ghc96, ghc98, ghc910, ghc912, ghc914 or ghc914-sh
+>     target: static     # "" (native), static or js
+>     tools: false       # true for HLS and hlint
+>     iog: true
+> - run: cabal build all
+>   shell: devx {0}
+> ```
+>
+> | Old input | New input |
+> | - | - |
+> | `platform` | `platform` (defaults to the runner's system) |
+> | `compiler-nix-name: ghc9122` | `compiler: ghc912` (the latest release of each major version) |
+> | `target-platform: -static` / `-js` | `target: static` / `js` |
+> | `minimal: true` (the old default) | `tools: false` (the new default) |
+> | `minimal: false` | `tools: true` |
+> | `iog: true` | `iog: true` |
+> | `channel` | none: the shells use haskell.nix's nixpkgs |
+>
+> **`nix develop`.** Replace `github:input-output-hk/devx#<shell>` with
+> `github:ican-group/haskell.nix#devx.<system>.shells.<shell>`, e.g.
+> `#devx.x86_64-linux.shells.ghc912-tools-iog`. The shell names have the
+> form `<compiler>[-static|-js][-tools][-iog]`. HLS and hlint are now an
+> opt-in `-tools` suffix, where they used to be the default with a
+> `-minimal` suffix to drop them.
+>
+> **Not carried over:**
+> * the `-iog-full` (R and PostgreSQL), `-ghc` and `-windows` flavours;
+> * the `devx-devcontainer` images;
+> * x86_64-darwin shells.
+>
+> aarch64-linux has only `ghc914` and `ghc914-sh` shells so far. The new
+> GHCs have no profiling libraries; use a haskell.nix project for
+> profiling builds.
+
 This repository contains a `nix develop` shell for Haskell. Its primary purpose
 is to help get a development shell for Haskell quickly and across multiple
 operating systems (and architectures).
